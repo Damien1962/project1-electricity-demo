@@ -6,832 +6,1328 @@
 <title>Cost of Electricity</title>
 <style>
 :root {
-    color-scheme: dark;
-    --bg-a: #07111f;
-    --bg-b: #0b2633;
-    --panel: rgba(12, 30, 48, 0.68);
-    --panel-strong: rgba(16, 41, 62, 0.9);
-    --line: rgba(130, 219, 255, 0.22);
-    --text: #f5fbff;
-    --muted: #a8bed0;
-    --blue: #51b7ff;
-    --teal: #31e6c3;
-    --orange: #ffae4a;
-    --red: #ff5d6c;
-    --green: #74f0a7;
-    --shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.35);
+    color-scheme: light;
+    --bg: #eef8fb;
+    --bg-top: #e4f7f0;
+    --card: #ffffff;
+    --card-soft: #f6fbff;
+    --ink: #132238;
+    --muted: #50647b;
+    --line: #b8dcee;
+    --line-strong: #87c6e7;
+    --teal: #08aeb8;
+    --teal-deep: #087f73;
+    --blue: #1f93d1;
+    --orange: #f39a1e;
+    --red: #e23838;
+    --yellow: #fff317;
+    --green: #5a983d;
+    --surface-shadow: 0 22px 54px rgba(35, 96, 128, 0.15), 0 8px 18px rgba(35, 96, 128, 0.07);
+    --inset-light: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html,
-body {
-    min-height: 100%;
-}
+body { min-height: 100%; }
 
 body {
     margin: 0;
+    overflow-x: hidden;
     font-family: Arial, Helvetica, sans-serif;
     background:
-        radial-gradient(circle at 18% 12%, rgba(81, 183, 255, 0.28), transparent 26rem),
-        radial-gradient(circle at 82% 14%, rgba(49, 230, 195, 0.18), transparent 22rem),
-        radial-gradient(circle at 78% 84%, rgba(255, 174, 74, 0.16), transparent 26rem),
-        linear-gradient(135deg, var(--bg-a), var(--bg-b) 54%, #07101c);
-    color: var(--text);
-    overflow-x: hidden;
+        linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0 18%, transparent 18% 100%),
+        linear-gradient(180deg, var(--bg-top) 0 13rem, var(--bg) 13.1rem),
+        linear-gradient(120deg, rgba(8, 174, 184, 0.08), rgba(31, 147, 209, 0.05));
+    color: var(--ink);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: -5.2rem;
+    right: -4.8rem;
+    z-index: -1;
+    width: clamp(15rem, 28vw, 25rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffe55d, #ffed88);
+    box-shadow: 0 26px 70px rgba(224, 171, 31, 0.18);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 13rem 0 auto;
+    z-index: -1;
+    height: 18rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+    pointer-events: none;
 }
 
 button,
 select,
-input {
-    font: inherit;
-}
+input { font: inherit; }
 
 .app {
-    width: min(100%, 78rem);
+    width: min(100%, 88rem);
     min-height: 100vh;
     margin: 0 auto;
-    padding: clamp(0.7rem, 1.4vw, 1.2rem);
+    padding: clamp(1rem, 2.8vw, 2.7rem) clamp(1rem, 3.2vw, 2.5rem) 1.4rem;
 }
 
-.shell {
-    position: relative;
-    min-height: calc(100vh - clamp(2rem, 4vw, 3.6rem));
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 0.8rem;
-    padding: clamp(0.85rem, 1.7vw, 1.25rem);
-    border: 1px solid var(--line);
-    border-radius: clamp(1.1rem, 2vw, 1.7rem);
-    background: rgba(4, 14, 26, 0.72);
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-}
+.hero { margin-bottom: clamp(1rem, 2.2vw, 1.65rem); }
 
-.shell::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 4rem 4rem;
-    mask-image: linear-gradient(to bottom, black, transparent 78%);
-}
-
-.topbar,
-.hero,
-.control-panel,
-.dashboard-card,
-.insight-card {
-    position: relative;
-    z-index: 1;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    color: var(--muted);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-}
-
-.brand-mark {
-    width: 2.55rem;
-    height: 2.55rem;
-    display: grid;
-    place-items: center;
-    border-radius: 0.8rem;
-    background: linear-gradient(135deg, rgba(81, 183, 255, 0.9), rgba(49, 230, 195, 0.9));
-    color: #03111f;
-    box-shadow: 0 0 2rem rgba(49, 230, 195, 0.35);
-}
-
-.brand-mark svg,
-.icon-button svg {
-    width: 1.45rem;
-    height: 1.45rem;
-}
-
-.brand small,
-.status-pill {
-    font-size: 0.78rem;
-    line-height: 1.2;
-}
-
-.brand strong {
-    display: block;
-    color: var(--text);
-    font-size: clamp(0.98rem, 1.4vw, 1.15rem);
-    line-height: 1.25;
-}
-
-.status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid rgba(49, 230, 195, 0.24);
-    border-radius: 999px;
-    background: rgba(49, 230, 195, 0.09);
-    white-space: nowrap;
-}
-
-.pulse {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--teal);
-    box-shadow: 0 0 0.8rem var(--teal);
-    animation: pulse 1.8s ease-in-out infinite;
+h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 4vw, 3.05rem);
+    line-height: 1;
+    letter-spacing: 0;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 main {
     display: grid;
-    grid-template-columns: minmax(16rem, 0.68fr) minmax(28rem, 1.32fr);
-    gap: clamp(0.75rem, 1.4vw, 1rem);
+    grid-template-columns: minmax(31rem, 0.92fr) minmax(0, 1.9fr);
+    gap: clamp(1rem, 2.1vw, 2rem);
     align-items: stretch;
 }
 
-.hero,
-.control-panel,
-.dashboard-card,
-.insight-card {
-    border: 1px solid var(--line);
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1.2rem 2.6rem rgba(0, 0, 0, 0.23);
-    backdrop-filter: blur(18px);
+.control-card,
+.aircon-card {
+    min-width: 0;
+    border: 1px solid rgba(129, 198, 229, 0.72);
+    border-radius: 1.55rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(249, 253, 255, 0.96));
+    box-shadow: var(--surface-shadow), var(--inset-light);
+
 }
 
-.hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.85rem;
-    min-height: auto;
-    padding: clamp(1rem, 1.8vw, 1.45rem);
-    border-radius: 1rem;
-    overflow: hidden;
-}
+.control-card { padding: clamp(1.25rem, 2.3vw, 1.8rem); }
 
-.hero::after {
-    content: "";
-    position: absolute;
-    inset: auto -10% -32% -10%;
-    height: 10rem;
-    background:
-        linear-gradient(115deg, transparent 0 36%, rgba(81, 183, 255, 0.24) 36% 37%, transparent 37% 47%, rgba(49, 230, 195, 0.2) 47% 48%, transparent 48%),
-        radial-gradient(ellipse at center, rgba(49, 230, 195, 0.25), transparent 66%);
-    transform: skewY(-6deg);
-    pointer-events: none;
-}
-
-.eyebrow {
-    margin: 0 0 0.7rem;
-    color: var(--teal);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08rem;
-    text-transform: uppercase;
-}
-
-h1 {
+.control-card h2,
+.aircon-card h2 {
     margin: 0;
-    max-width: 12ch;
-    font-size: clamp(2rem, 4.4vw, 3.55rem);
-    line-height: 0.96;
+    color: var(--ink);
+    font-size: clamp(1.65rem, 2.55vw, 1.95rem);
+    line-height: 1;
     letter-spacing: 0;
 }
 
-.hero-copy {
-    max-width: 26rem;
-    margin: 0.7rem 0 0;
-    color: var(--muted);
-    font-size: clamp(0.92rem, 1.2vw, 1rem);
-    line-height: 1.48;
-}
-
-.side {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 0.75rem;
-    min-width: 0;
-}
-
-.control-panel {
-    position: relative;
-    padding: clamp(0.85rem, 1.45vw, 1.05rem);
-    border-radius: 1rem;
-}
-
-.panel-head {
+.control-card h2 {
+    min-height: 3rem;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-    padding-right: 3.9rem;
-}
-
-.panel-head h2,
-.dashboard-card h2,
-.insight-card h2 {
-    margin: 0;
-    font-size: clamp(1.15rem, 2vw, 1.55rem);
-    letter-spacing: 0;
-}
-
-.panel-head p {
-    margin: 0.25rem 0 0;
-    color: var(--muted);
-    line-height: 1.4;
-    font-size: 0.92rem;
-}
-
-.icon-button {
-    width: 3.25rem;
-    height: 3.25rem;
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    position: absolute;
-    top: clamp(0.85rem, 1.45vw, 1.05rem);
-    right: clamp(0.85rem, 1.45vw, 1.05rem);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 0.8rem;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text);
-    cursor: pointer;
-    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
-}
-
-.icon-button:hover,
-.icon-button:focus-visible {
-    transform: translateY(-2px);
-    border-color: rgba(255, 174, 74, 0.75);
-    background: rgba(255, 174, 74, 0.15);
-    outline: none;
-}
-
-.controls-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.7rem;
-}
-
-.field {
-    min-width: 0;
-    padding: 0.78rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0.95rem;
-    background: rgba(1, 12, 24, 0.38);
-}
-
-.field.select-field {
-    grid-column: 1 / -1;
-}
-
-.field label,
-.value-readout span {
-    display: block;
-    color: var(--muted);
-    font-size: 0.84rem;
-    line-height: 1.2;
+    align-items: center;
 }
 
 .select-wrap {
+    min-width: 0;
     position: relative;
-    margin-top: 0.65rem;
+    margin-top: 1.05rem;
 }
 
 select {
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0 3rem 0 1rem;
-    border: 1px solid rgba(81, 183, 255, 0.28);
-    border-radius: 0.85rem;
-    background: rgba(7, 18, 31, 0.96);
-    color: var(--text);
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0 2.5rem 0 1.05rem;
+    border: 1px solid rgba(108, 188, 225, 0.86);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #f8fdff, #edf9ff);
+    color: var(--ink);
+    font-size: 0.94rem;
+    font-weight: 700;
     appearance: none;
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 9px 22px rgba(50, 126, 160, 0.08);
+}
+
+select:focus-visible,
+input[type="range"]:focus-visible {
+    outline: 3px solid rgba(8, 174, 184, 0.26);
+    outline-offset: 3px;
 }
 
 .select-wrap::after {
     content: "";
     position: absolute;
-    right: 1rem;
+    right: 1.15rem;
     top: 50%;
-    width: 0.65rem;
-    height: 0.65rem;
-    border-right: 2px solid var(--teal);
-    border-bottom: 2px solid var(--teal);
+    width: 0.68rem;
+    height: 0.68rem;
+    border-right: 2.5px solid var(--teal-deep);
+    border-bottom: 2.5px solid var(--teal-deep);
     transform: translateY(-70%) rotate(45deg);
     pointer-events: none;
 }
 
-.slider-top {
+.field {
+    margin-top: 1.65rem;
+    padding-top: 0.25rem;
+}
+
+.slider-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 0.75rem;
-    margin-bottom: 0.65rem;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+}
+
+.slider-head label {
+    color: #314a61;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.value-readout {
+    display: inline-flex;
+    min-width: 6.8rem;
+    min-height: 3.15rem;
+    padding: 0.55rem 0.72rem;
+    border: 1px solid rgba(159, 205, 232, 0.92);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #ffffff, #f1f9fd);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 12px 24px rgba(43, 102, 132, 0.09);
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.28rem;
+    color: var(--ink);
+    font-weight: 800;
 }
 
 .value-readout strong {
-    display: block;
-    color: var(--text);
-    font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+    font-size: clamp(1.55rem, 2.55vw, 2rem);
     line-height: 1;
 }
 
-input[type="range"] {
+.value-readout .unit {
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.value-readout .unit-hour {
+    font-size: 1.22rem;
+    font-weight: 800;
+    transform: translateY(-0.01rem);
+}
+
+.range-shell {
     width: 100%;
-    height: 3.4rem;
+    --track-color: var(--orange);
+    --track-glow: rgba(243, 154, 30, 0.22);
+    --thumb-size: 1.18rem;
+    --fill-percent: 0%;
+    position: relative;
+    min-height: 4.75rem;
+    padding-top: 0.72rem;
+}
+
+.range-shell.duration {
+    --track-color: var(--blue);
+    --track-glow: rgba(31, 147, 209, 0.22);
+}
+
+input[type="range"] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.6rem;
+    z-index: 3;
+    width: 100%;
+    max-width: 100%;
+    height: 1.7rem;
     margin: 0;
     appearance: none;
     background: transparent;
     cursor: pointer;
-    opacity: 0;
-    position: absolute;
-    inset: 0;
-    z-index: 4;
 }
 
-.custom-slider {
-    --thumb-size: 1.35rem;
-    --track-inset: calc(var(--thumb-size) / 2);
-    position: relative;
-    min-height: 3.4rem;
-    touch-action: pan-y;
-}
-
-.custom-track {
-    position: absolute;
-    left: var(--track-inset);
-    right: var(--track-inset);
-    top: 1.15rem;
-    height: 0.5rem;
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.66rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--blue), var(--teal), var(--orange));
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, var(--track-color) 0%, var(--track-color) var(--fill-percent), #ffffff var(--fill-percent), #ffffff 100%);
+    border: 1px solid rgba(96, 151, 180, 0.5);
+    box-shadow: 0 8px 18px var(--track-glow), inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 
-.custom-thumb {
-    position: absolute;
-    top: 50%;
-    left: 0;
+input[type="range"]::-webkit-slider-thumb {
     width: var(--thumb-size);
     height: var(--thumb-size);
-    border: 3px solid #fff;
+    margin-top: -0.27rem;
+    border: 2px solid #ffffff;
     border-radius: 50%;
-    background: var(--red);
-    box-shadow: 0 0 1.1rem rgba(255, 93, 108, 0.72);
-    transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, #f04949, var(--red));
+    box-shadow: 0 4px 10px rgba(138, 37, 37, 0.28), 0 0 0 4px rgba(226, 56, 56, 0.08);
+    appearance: none;
+}
+
+input[type="range"]::-moz-range-track {
+    height: 0.66rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--track-color) 0%, var(--track-color) var(--fill-percent), #ffffff var(--fill-percent), #ffffff 100%);
+    border: 1px solid rgba(96, 151, 180, 0.5);
+    box-shadow: 0 8px 18px var(--track-glow), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f04949, var(--red));
+    box-shadow: 0 4px 10px rgba(138, 37, 37, 0.28), 0 0 0 4px rgba(226, 56, 56, 0.08);
+}
+
+.tick-rail {
+    position: absolute;
+    left: calc(var(--thumb-size) / 2);
+    right: calc(var(--thumb-size) / 2);
+    top: 0.28rem;
+    height: 3.85rem;
     pointer-events: none;
 }
 
-.custom-ticks {
+.tick-rail span {
     position: absolute;
-    left: var(--track-inset);
-    right: var(--track-inset);
-    top: 2.65rem;
-    height: 1rem;
-    color: rgba(245, 251, 255, 0.54);
-    font-size: 0.74rem;
-    pointer-events: none;
-}
-
-.custom-ticks span {
-    position: absolute;
-    top: 0;
+    top: 2.08rem;
     left: 0;
     transform: translateX(-50%);
+    color: #4f6579;
+    font-size: 0.78rem;
     line-height: 1;
     white-space: nowrap;
 }
 
-.dashboard-card {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 0.75rem;
-    min-height: 16rem;
-    padding: clamp(0.85rem, 1.45vw, 1.05rem);
-    border-radius: 1rem;
+.tick-rail span::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -1.08rem;
+    width: 2px;
+    height: 0.82rem;
+    background: rgba(45, 84, 104, 0.88);
+    transform: translateX(-50%);
 }
 
-.dashboard-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: start;
-    gap: 1rem;
-}
-
-.dashboard-top p {
-    margin: 0.25rem 0 0;
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
-.dashboard-stage {
-    display: grid;
-    place-items: center;
-    min-height: 12rem;
-}
+.results-area { min-width: 0; }
 
 .placeholder {
-    width: min(100%, 30rem);
-    padding: 1.4rem;
-    border: 1px dashed rgba(168, 190, 208, 0.38);
-    border-radius: 1rem;
+    display: grid;
+    min-height: 26rem;
+    place-items: center;
+    border: 1px dashed rgba(100, 181, 219, 0.9);
+    border-radius: 1.55rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(247, 253, 255, 0.62));
     color: var(--muted);
     text-align: center;
-    background: rgba(255, 255, 255, 0.04);
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-.results {
-    display: none;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
-}
-
-.results.is-visible {
+.results-grid {
     display: grid;
-    animation: rise 360ms ease both;
+    grid-template-columns: repeat(2, minmax(22rem, 1fr));
+    gap: clamp(1rem, 1.8vw, 1.55rem);
+    align-items: stretch;
 }
 
-.aircon-card {
-    min-width: 0;
-    padding: 0.82rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 1rem;
-    background: rgba(2, 13, 25, 0.46);
-}
+.results-grid.single { grid-template-columns: minmax(22rem, 29rem); }
 
 .aircon-card {
     display: grid;
-    gap: 0.75rem;
-    grid-template-rows: auto 1fr auto;
-    align-content: stretch;
+    min-height: 36rem;
+    padding: clamp(1.25rem, 2.3vw, 1.8rem);
+    grid-template-rows: 3rem 300px auto;
+    gap: 1.2rem;
+    align-items: start;
 }
 
-.aircon-card.wide {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(15rem, 0.9fr) minmax(14rem, 1.1fr);
-    align-items: center;
+.aircon-card:has(.label-a) {
+    border-color: rgba(123, 181, 134, 0.45);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(244, 252, 246, 0.96));
 }
 
-.aircon-card.wide .nea-real-label {
-    max-width: 18.5rem;
+.aircon-card:has(.label-b) {
+    border-color: rgba(119, 183, 224, 0.5);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(243, 250, 255, 0.96));
 }
 
 .aircon-head {
     display: flex;
     justify-content: space-between;
-    gap: 0.7rem;
-    align-items: start;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
 }
 
-.aircon-head h3 {
-    margin: 0;
-    color: var(--text);
-    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
-    line-height: 1.15;
+.aircon-head h2 {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: clamp(1.65rem, 2.55vw, 1.95rem);
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .rating-chip {
     display: inline-flex;
-    align-items: center;
-    min-height: 1.8rem;
-    padding: 0.3rem 0.55rem;
-    border: 1px solid rgba(49, 230, 195, 0.28);
-    border-radius: 999px;
-    color: var(--teal);
-    background: rgba(49, 230, 195, 0.08);
-    font-size: 0.74rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.nea-real-label {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    max-width: 18.5rem;
-    max-height: 18.5rem;
-    display: flex;
+    min-height: 2.55rem;
     align-items: center;
     justify-content: center;
-    margin: 0 auto;
-    border-radius: 0.55rem;
-    overflow: hidden;
-    background: #f4f4f4;
-    box-shadow: 0 1rem 1.6rem rgba(0, 0, 0, 0.32);
+    padding: 0.45rem 1.15rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e5fbf6, #d7f5ef);
+    color: var(--teal-deep);
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 18px rgba(8, 127, 115, 0.08);
 }
 
-.label-art {
+.energy-label {
+    width: 300px;
+    height: 300px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.25rem;
+    border: 1px solid rgba(211, 226, 232, 0.9);
+    border-radius: 0.35rem;
+    background: linear-gradient(180deg, #f7f7f7, #eeeeee);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 16px 30px rgba(39, 91, 117, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.label-image-wrap {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: auto;
+    aspect-ratio: 950 / 785;
+    display: grid;
+    place-items: center;
+    transform-origin: center center;
+    transform: scale(1.2);
 }
 
-.label-art img {
+.nea-label-img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
 
-.card-metrics {
+.value-mask {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: #fffdec;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.value-mask.cost {
+    left: var(--cost-left);
+    top: var(--value-top);
+    width: var(--cost-width);
+    height: var(--value-height);
+}
+
+.value-mask.energy {
+    left: var(--energy-left);
+    top: var(--value-top);
+    width: var(--energy-width);
+    height: var(--value-height);
+}
+
+.tick-mask { display: none; }
+
+.rating-mask {
+    position: absolute;
+    left: 32.4%;
+    top: 15.2%;
+    width: 36.8%;
+    height: 7.2%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #fffdea;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.tick-mask {
+    position: absolute;
+    left: 67.8%;
+    top: 25.6%;
+    width: 14.2%;
+    height: 15.6%;
+    background: #fff317;
+    pointer-events: none;
+}
+
+.label-a,
+.label-b {
+    --value-top: 53.6%;
+    --value-height: 9%;
+    --cost-left: 23%;
+    --cost-width: 23.2%;
+    --energy-left: 46.6%;
+    --energy-width: 32.1%;
+}
+
+.label-a .tick-mask { display: grid; }
+
+.metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 1rem;
     align-self: end;
 }
 
-.mini-metric {
+.metric {
     min-width: 0;
-    padding: 0.75rem;
-    border-radius: 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.045);
+    padding: 1rem 1.05rem;
+    border: 1px solid rgba(159, 205, 232, 0.92);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #ffffff, #f1f9fd);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 12px 24px rgba(43, 102, 132, 0.09);
 }
 
-.mini-metric span {
+.metric span {
     display: block;
     color: var(--muted);
-    font-size: 0.75rem;
-    line-height: 1.2;
+    font-size: 1.06rem;
 }
 
-.mini-metric strong {
-    display: block;
-    margin-top: 0.3rem;
-    color: var(--text);
-    font-size: clamp(1.45rem, 2.4vw, 2rem);
+.metric-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    max-width: 100%;
+    margin-top: 0.58rem;
+    white-space: nowrap;
+}
+
+.metric-value strong {
+    color: var(--ink);
+    font-size: clamp(1.55rem, 2.55vw, 2rem);
     line-height: 1;
+    white-space: nowrap;
 }
 
-.comparison-summary {
-    grid-column: 1 / -1;
-    padding: 0.9rem 1rem;
-    border: 1px solid rgba(255, 174, 74, 0.24);
-    border-radius: 0.95rem;
-    background: linear-gradient(135deg, rgba(255, 174, 74, 0.14), rgba(49, 230, 195, 0.08));
-}
-
-.comparison-summary strong {
-    display: block;
-    color: var(--text);
-    font-size: clamp(1rem, 1.6vw, 1.2rem);
-}
-
-.comparison-summary span {
-    display: block;
-    margin-top: 0.35rem;
-    color: var(--muted);
-    line-height: 1.35;
-}
-
-.metric-unit {
+.metric-value em {
     color: var(--muted);
     font-size: 0.9rem;
-}
-
-.compare-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
-    width: 100%;
-}
-
-.insight-card {
-    padding: 1rem;
-    border-radius: 1.15rem;
-}
-
-.insight-card p {
-    margin: 0.45rem 0 0;
-    color: var(--muted);
-    line-height: 1.45;
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    font-style: normal;
     white-space: nowrap;
-    border: 0;
+    flex-shrink: 0;
 }
 
-.hidden {
-    display: none;
+
+
+.value-mask,
+.rating-mask,
+.tick-mask,
+.label-detail-mask,
+.label-header-mask,
+.label-iso-mask {
+    display: none !important;
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 0.65; transform: scale(0.92); }
-    50% { opacity: 1; transform: scale(1.12); }
+
+.energy-label {
+    width: 300px;
+    height: 300px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.25rem;
+    border: 1px solid rgba(211, 226, 232, 0.9);
+    border-radius: 0.35rem;
+    background: linear-gradient(180deg, #f7f7f7, #eeeeee);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 16px 30px rgba(39, 91, 117, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
-@keyframes rise {
-    from { opacity: 0; transform: translateY(0.65rem); }
-    to { opacity: 1; transform: translateY(0); }
+.simple-nea-label {
+    position: relative;
+    width: 86%;
+    height: 86%;
+    overflow: hidden;
+    background: #fff416;
+    border-radius: 50% 50% 16px 16px / 42% 42% 16px 16px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-    }
+.simple-label-title {
+    position: absolute;
+    top: 10.5%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #000;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
 }
 
-@media (max-width: 58rem) {
-    main {
-        grid-template-columns: 1fr;
-    }
+.simple-rating-pill {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 46%;
+    padding: 0.16rem 0.62rem 0.2rem;
+    border-radius: 999px;
+    background: #fffde8;
+    color: #000;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+}
 
-    .hero {
-        min-height: auto;
-    }
+.simple-ticks {
+    position: absolute;
+    top: 34%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #4b8a3a;
+    font-size: 2.95rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+}
 
+.label-b .simple-ticks {
+    font-size: 2.75rem;
+    letter-spacing: 0.11em;
+    padding-left: 0.11em;
+}
+
+.simple-divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 53%;
+    height: 0.72rem;
+    background: #5e973f;
+}
+
+.simple-values {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 61%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.35rem 2.65rem;
+    border-radius: 0.26rem;
+    overflow: hidden;
+    background: #fffde8;
+}
+
+.simple-value-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #5e973f;
+    color: #fff;
+    font-size: 0.46rem;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.75);
+}
+
+.simple-value-head:nth-child(2) {
+    border-right: 0;
+}
+
+.simple-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    background: #fffde8;
+    font-size: 1.38rem;
+    font-weight: 900;
+    white-space: nowrap;
+    border-right: 2px solid #5e973f;
+}
+
+.simple-value:nth-child(4) {
+    border-right: 0;
+}
+
+.simple-green-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 20%;
+    background: #669845;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 64rem) {
+    main,
+    .results-grid,
+    .results-grid.single { grid-template-columns: 1fr; }
+
+    main { gap: 1.25rem; }
+
+    .aircon-card { min-height: auto; }
 }
 
 @media (max-width: 38rem) {
-    .app {
-        padding: 0.65rem;
+    .app { padding: 0.95rem; }
+
+    .results-grid,
+    .results-grid.single { grid-template-columns: minmax(0, 1fr); }
+
+    h1 { font-size: clamp(1.75rem, 8vw, 2.2rem); }
+
+    main { grid-template-columns: minmax(0, 1fr); }
+
+    .control-card,
+    .aircon-card {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 1.15rem;
     }
 
-    .shell {
-        border-radius: 1rem;
-        padding: 0.85rem;
+    .select-wrap,
+    .range-shell,
+    input[type="range"] { max-width: 100%; }
+
+    .control-card h2,
+    .aircon-card h2,
+    .aircon-head h2 { font-size: clamp(1.55rem, 7vw, 1.85rem); }
+
+    select {
+        font-size: 0.74rem;
+        min-height: 3.8rem;
+        padding-right: 2.2rem;
     }
 
-    .topbar,
-    .dashboard-top,
-    .panel-head {
+    .aircon-head,
+    .slider-head {
         align-items: stretch;
         flex-direction: column;
     }
 
-    .panel-head {
-        padding-right: 0;
+    .value-readout strong { font-size: 2rem; }
+
+    .aircon-card {
+        grid-template-rows: auto auto auto;
+        gap: 1rem;
     }
 
-    .icon-button {
-        position: static;
-        align-self: flex-start;
-    }
+    .rating-chip { width: fit-content; }
 
-    .status-pill {
-        width: fit-content;
-    }
+    .energy-label {
+    width: 300px;
+    height: 300px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.25rem;
+    border: 1px solid rgba(211, 226, 232, 0.9);
+    border-radius: 0.35rem;
+    background: linear-gradient(180deg, #f7f7f7, #eeeeee);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 16px 30px rgba(39, 91, 117, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
 
-    .controls-grid,
-    .results,
-    .compare-grid {
-        grid-template-columns: 1fr;
-    }
+    .metrics { grid-template-columns: 1fr; }
+}
 
-    .aircon-card.wide {
-        grid-column: auto;
-    }
+/* Final Draft 3 NEA label and unit refinements */
+.value-readout .unit {
+    color: var(--muted);
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1;
+}
+.value-readout .unit-hour {
+    font-size: 1.22rem;
+    font-weight: 800;
+    line-height: 1;
+    transform: translateY(-0.01rem);
+}
 
-    .aircon-card.wide {
-        grid-template-columns: 1fr;
-    }
+/* Keep original NEA arch shape, simplified contents */
+.simple-nea-label {
+    position: relative;
+    width: 90%;
+    height: 90%;
+    overflow: hidden;
+    background: #fff416;
+    border-radius: 50% 50% 17px 17px / 42% 42% 17px 17px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset;
+    font-family: Arial, Helvetica, sans-serif;
+}
 
-    .card-metrics {
-        grid-template-columns: 1fr;
-    }
+.simple-label-title {
+    position: absolute;
+    top: 9.2%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #000;
+    font-size: 0.70rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+}
 
+.simple-rating-pill {
+    position: absolute;
+    top: 16.8%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 48%;
+    padding: 0.18rem 0.66rem 0.22rem;
+    border-radius: 999px;
+    background: #fffde8;
+    color: #000;
+    text-align: center;
+    font-size: 1.18rem;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.simple-ticks {
+    position: absolute;
+    top: 31.5%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #4b8a3a;
+    font-size: 2.65rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+}
+
+.label-b .simple-ticks {
+    font-size: 2.45rem;
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+}
+
+.simple-divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 51.5%;
+    height: 0.65rem;
+    background: #5e973f;
+}
+
+.simple-values {
+    position: absolute;
+    left: 11.5%;
+    right: 11.5%;
+    top: 58.5%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.55rem 3.05rem;
+    border-radius: 0.26rem;
+    overflow: hidden;
+    background: #fffde8;
+    z-index: 2;
+}
+
+.simple-value-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #5e973f;
+    color: #fff;
+    font-size: 0.54rem;
+    font-weight: 900;
+    text-align: center;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.75);
+}
+
+.simple-value-head:nth-child(2) {
+    border-right: 0;
+}
+
+.simple-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    background: #fffde8;
+    font-size: 1.55rem;
+    font-weight: 900;
+    white-space: nowrap;
+    border-right: 2px solid #5e973f;
+}
+
+.simple-value:nth-child(4) {
+    border-right: 0;
+}
+
+.simple-green-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14%;
+    background: #669845;
+    z-index: 1;
+}
+
+
+/* Final NEA label refinements requested */
+.energy-label {
+    width: 340px;
+    height: 340px;
+}
+
+.simple-nea-label {
+    width: 96%;
+    height: 94%;
+    border-radius: 50% 50% 17px 17px / 42% 42% 17px 17px;
+}
+
+.simple-label-title {
+    top: 7%;
+    left: 2%;
+    width: 94%;
+    font-size: 0.63rem;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+.simple-rating-pill {
+    top: 16.4%;
+}
+
+.simple-ticks {
+    top: 31.0%;
+}
+
+.simple-divider {
+    top: 51.5%;
+    height: 0.42rem;
+}
+
+.simple-values {
+    left: 12%;
+    right: 12%;
+    top: 58.0%;
+    grid-template-rows: 1.45rem 2.95rem;
+}
+
+.simple-value-head {
+    font-size: 0.50rem;
+    line-height: 1;
+    padding: 0 0.1rem;
+}
+
+.simple-value {
+    font-size: 1.42rem;
+    line-height: 1;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+
+.simple-green-bottom {
+    height: 14%;
+    bottom: 0;
+}
+
+/* Ensure the bottom green bar sits below the white values box */
+.simple-values + .simple-green-bottom {
+    top: auto;
+}
+
+
+/* Draft 4 MOE feedback refinements */
+:root {
+    --readout-label-size: 1.02rem;
+    --readout-label-weight: 700;
+    --readout-number-size: clamp(1.48rem, 2.2vw, 1.9rem);
+    --readout-number-weight: 800;
+    --readout-unit-size: 0.92rem;
+    --readout-unit-weight: 700;
+}
+
+/* Keep the Version 4 composition, with small compare-mode overflow relief only. */
+.app {
+    width: min(100%, 86rem);
+    padding: clamp(0.95rem, 2.2vw, 2.2rem) clamp(0.85rem, 2.35vw, 1.85rem) 1.25rem;
+}
+
+main {
+    grid-template-columns: minmax(29.5rem, 0.92fr) minmax(0, 1.9fr);
+    gap: clamp(0.9rem, 1.65vw, 1.45rem);
+}
+
+.results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.35vw, 1.15rem);
+}
+
+.results-grid.single { grid-template-columns: minmax(22rem, 28.5rem); }
+
+.aircon-card {
+    padding: clamp(1.1rem, 1.85vw, 1.45rem);
+    grid-template-rows: 2.85rem 292px auto;
+    gap: 1rem;
+}
+
+.control-card { padding: clamp(1.15rem, 2vw, 1.55rem); }
+
+.slider-head label,
+.metric span {
+    color: #314a61;
+    font-size: var(--readout-label-size);
+    font-weight: var(--readout-label-weight);
+    line-height: 1.15;
+}
+
+.value-readout {
+    min-width: 6.15rem;
+    min-height: 2.95rem;
+    padding: 0.5rem 0.68rem;
+    border-radius: 0.92rem;
+    align-items: baseline;
+    gap: 0.28rem;
+    white-space: nowrap;
+    font-weight: var(--readout-number-weight);
+}
+
+.value-readout strong,
+.metric-value strong {
+    color: var(--ink);
+    font-size: var(--readout-number-size);
+    font-weight: var(--readout-number-weight);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.value-readout .unit,
+.value-readout .unit-hour,
+.metric-value em {
+    color: var(--muted);
+    font-size: var(--readout-unit-size);
+    font-weight: var(--readout-unit-weight);
+    line-height: 1;
+    font-style: normal;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transform: none;
+}
+
+.metric {
+    padding: 0.9rem 0.9rem;
+}
+
+.metric-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    max-width: 100%;
+    margin-top: 0.5rem;
+    white-space: nowrap;
+}
+
+.energy-label {
+    width: 300px;
+    height: 300px;
+}
+
+.simple-nea-label {
+    width: 94%;
+    height: 92%;
+    border-radius: 50% 50% 17px 17px / 42% 42% 17px 17px;
+}
+
+.simple-label-title {
+    top: 7.2%;
+    left: 2%;
+    width: 96%;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+
+.simple-rating-pill {
+    top: 16.2%;
+    min-width: 48%;
+    font-size: 1.13rem;
+    font-weight: 900;
+}
+
+.simple-ticks {
+    top: 30.5%;
+    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-size: 3.05rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    padding-left: 0.15em;
+    color: #4b8a3a;
+    -webkit-text-stroke: 0.055rem #4b8a3a;
+    text-shadow: 0.018rem 0 #4b8a3a, -0.018rem 0 #4b8a3a;
+}
+
+.label-b .simple-ticks {
+    font-size: 2.78rem;
+    letter-spacing: 0.1em;
+    padding-left: 0.1em;
+}
+
+.simple-divider {
+    top: 51.4%;
+    height: 0.54rem;
+}
+
+.simple-values {
+    left: 11.6%;
+    right: 11.6%;
+    top: 58.4%;
+    grid-template-rows: 1.45rem 2.85rem;
+}
+
+.simple-value-head {
+    font-size: 0.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    padding: 0 0.12rem;
+    letter-spacing: 0;
+}
+
+.simple-value {
+    font-size: 1.36rem;
+    line-height: 1;
+}
+
+@media (max-width: 64rem) {
+    main,
+    .results-grid,
+    .results-grid.single { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 38rem) {
+    .energy-label {
+        width: min(100%, 18.75rem);
+        height: auto;
+        aspect-ratio: 1;
+    }
+}
+
+/* Draft Index 5 targeted corrections */
+.app {
+    width: min(100%, 88rem);
+    padding: clamp(0.95rem, 2.15vw, 2.15rem) clamp(0.75rem, 2vw, 1.6rem) 1.25rem;
+}
+
+main {
+    grid-template-columns: minmax(29rem, 0.92fr) minmax(0, 1.9fr);
+    gap: clamp(0.75rem, 1.25vw, 1.15rem);
+}
+
+.results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.15vw, 1rem);
+}
+
+.aircon-card {
+    padding: clamp(1rem, 1.55vw, 1.25rem);
+    grid-template-rows: 2.85rem minmax(315px, 340px) auto;
+    gap: 0.95rem;
+}
+
+.energy-label {
+    width: min(100%, 340px);
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.simple-nea-label {
+    width: 96%;
+    height: 94%;
+}
+
+.simple-label-title {
+    top: 7%;
+    font-size: 0.64rem;
+    font-weight: 800;
+}
+
+.simple-rating-pill {
+    top: 16.4%;
+    font-size: 1.18rem;
+    font-weight: 900;
+}
+
+.simple-ticks {
+    top: 29.2%;
+    left: 0;
+    width: 100%;
+    height: 18.5%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
+}
+
+.tick-strip {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    pointer-events: none;
+    user-select: none;
+}
+
+.tick-count-4 {
+    width: 65%;
+}
+
+.tick-count-5 {
+    width: 79%;
+}
+
+.simple-divider {
+    top: 51.5%;
+    height: 0.62rem;
+}
+
+.simple-values {
+    left: 11.6%;
+    right: 11.6%;
+    top: 58.3%;
+    grid-template-rows: 1.55rem 3rem;
+}
+
+.simple-value-head {
+    font-size: 0.52rem;
+    font-weight: 600;
+    line-height: 1.1;
+    padding: 0 0.12rem;
+    letter-spacing: 0;
+}
+
+.simple-value {
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.simple-value-unit {
+    font-size: 0.73em;
+}
+
+.slider-head label,
+.metric span {
+    font-size: var(--readout-label-size);
+    font-weight: var(--readout-label-weight);
+}
+
+.value-readout strong,
+.metric-value strong {
+    font-size: var(--readout-number-size);
+    font-weight: var(--readout-number-weight);
+}
+
+.value-readout .unit,
+.value-readout .unit-hour,
+.metric-value em {
+    font-size: var(--readout-unit-size);
+    font-weight: var(--readout-unit-weight);
+    transform: none;
+}
+
+.control-card,
+.aircon-card,
+.metric {
+    transition: none;
 }
 </style>
 </head>
 <body>
 <div class="app">
-    <div class="shell">
-        <header class="topbar" aria-label="Simulation header">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z" fill="currentColor"/>
-                    </svg>
+    <main>
+        <section class="control-card" aria-label="Simulation controls">
+            <h2>Type of Air-conditioner</h2>
+
+            <div class="select-wrap">
+                <select id="aircon" aria-label="Select air-conditioner">
+                    <option value="" selected disabled hidden>Select</option>
+                    <option value="A">Air-conditioner A</option>
+                    <option value="B">Air-conditioner B</option>
+                    <option value="compare">Compare Air-conditioner A and Air-conditioner B</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <div class="slider-head">
+                    <label for="temp">Temperature</label>
+                    <div class="value-readout" aria-live="polite"><strong id="tempVal">25</strong><span class="unit unit-temp">&deg;C</span></div>
                 </div>
-                <div>
-                    <strong>Cost of Electricity Interactive Simulation</strong>
-                    <small>Secondary 3 and 4 Science</small>
+                <div class="range-shell temperature" data-ticks="18,19,20,21,22,23,24,25,26,27">
+                    <input type="range" id="temp" min="18" max="27" step="1" value="25">
+                    <div class="tick-rail" aria-hidden="true"></div>
                 </div>
             </div>
-            <div class="status-pill"><span class="pulse" aria-hidden="true"></span>Ready to explore</div>
-        </header>
 
-        <main>
-            <section class="hero" aria-labelledby="title">
-                <div>
-                    <p class="eyebrow">Interactive Simulation</p>
-                    <h1 id="title">Cost of Electricity</h1>
-                    <p class="hero-copy">Explore how air-conditioner type, temperature and duration affect power and energy consumption.</p>
+            <div class="field">
+                <div class="slider-head">
+                    <label for="hours">Duration</label>
+                    <div class="value-readout" aria-live="polite"><strong id="hoursVal">0</strong><span class="unit unit-hour">h</span></div>
                 </div>
-            </section>
-
-            <section class="side">
-                <div class="control-panel" aria-label="Simulation controls">
-                    <div class="panel-head">
-                        <div>
-                            <h2>Set Your Air-conditioner</h2>
-                            <p>Select an air-conditioner, temperature and duration to view the results.</p>
-                        </div>
-                        <button class="icon-button" id="resetBtn" type="button" aria-label="Reset simulation" title="Reset simulation">
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M4 5v6h6M5.5 13A7 7 0 1 0 7 6.3L4 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <div class="controls-grid">
-                        <div class="field select-field">
-                            <label for="aircon">Air-conditioner selection</label>
-                            <div class="select-wrap">
-                                <select id="aircon">
-                                    <option value="">Choose a mode</option>
-                                    <option value="A">Air-con A</option>
-                                    <option value="B">Air-con B</option>
-                                    <option value="compare">Compare A vs B</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <div class="slider-top">
-                                <label for="temp">Temperature / &deg;C</label>
-                                <div class="value-readout"><strong id="tempVal">25</strong><span>degrees</span></div>
-                            </div>
-                            <div class="custom-slider" data-ticks="18,21,24,27">
-                                <input type="range" id="temp" min="18" max="27" step="1" value="25" aria-describedby="tempHelp">
-                                <div class="custom-track" aria-hidden="true">
-                                    <div class="custom-thumb"></div>
-                                </div>
-                                <div class="custom-ticks" aria-hidden="true"></div>
-                            </div>
-                            <div class="sr-only" id="tempHelp">Temperature slider from 18 to 27 degrees Celsius in 1 degree increments.</div>
-                        </div>
-
-                        <div class="field">
-                            <div class="slider-top">
-                                <label for="hours">Duration / hours</label>
-                                <div class="value-readout"><strong id="hoursVal">0</strong><span>hours</span></div>
-                            </div>
-                            <div class="custom-slider" data-ticks="0,2,4,6,8,10">
-                                <input type="range" id="hours" min="0" max="10" step="2" value="0" aria-describedby="hoursHelp">
-                                <div class="custom-track" aria-hidden="true">
-                                    <div class="custom-thumb"></div>
-                                </div>
-                                <div class="custom-ticks" aria-hidden="true"></div>
-                            </div>
-                            <div class="sr-only" id="hoursHelp">Duration slider from 0 to 10 hours in 2 hour increments.</div>
-                        </div>
-                    </div>
+                <div class="range-shell duration" data-ticks="0,2,4,6,8,10">
+                    <input type="range" id="hours" min="0" max="10" step="2" value="0">
+                    <div class="tick-rail" aria-hidden="true"></div>
                 </div>
+            </div>
+        </section>
 
-                <div class="dashboard-card" aria-live="polite">
-                    <div class="dashboard-top">
-                        <div>
-                            <h2>Power and Energy Results</h2>
-                            <p id="dashboardSub">Waiting for complete input.</p>
-                        </div>
-                    </div>
-                    <div class="dashboard-stage">
-                        <div class="placeholder" id="placeholder">Select an air-conditioner mode, temperature and duration to reveal the energy readout.</div>
-                        <div class="results" id="results"></div>
-                    </div>
-                </div>
-
-                <div class="insight-card">
-                    <h2>Energy Insight</h2>
-                    <p id="insightText">Raising the set temperature reduces energy use. Compare the 4-tick and 5-tick options to see how efficiency changes the result.</p>
-                </div>
-            </section>
-        </main>
-    </div>
+        <section class="results-area" aria-live="polite">
+            <div class="placeholder" id="placeholder">To begin, select the type of air-conditioner.</div>
+            <div class="results-grid hidden" id="results"></div>
+        </section>
+    </main>
 </div>
 
 <script>
@@ -840,31 +1336,26 @@ const tempSlider = document.getElementById("temp");
 const hoursSlider = document.getElementById("hours");
 const tempVal = document.getElementById("tempVal");
 const hoursVal = document.getElementById("hoursVal");
-const resetBtn = document.getElementById("resetBtn");
 const results = document.getElementById("results");
 const placeholder = document.getElementById("placeholder");
-const dashboardSub = document.getElementById("dashboardSub");
-const insightText = document.getElementById("insightText");
-const customSliders = document.querySelectorAll(".custom-slider");
+const rangeShells = document.querySelectorAll(".range-shell");
 
 const aircons = {
     A: {
-        name: "Air-con A",
+        name: "Air-conditioner A",
         ticks: 4,
         rating: "Very Good",
-        basePower: 0.96,
-        theme: "fill-a",
-        labelSrc: "assets/nea-labels/nea-4-tick-very-good-aircon-normalized.png",
-        labelNote: "4 ticks: Very Good"
+        labelNote: "",
+        labelSrc: "",
+        labelClass: "label-a"
     },
     B: {
-        name: "Air-con B",
+        name: "Air-conditioner B",
         ticks: 5,
         rating: "Excellent",
-        basePower: 0.46,
-        theme: "fill-b",
-        labelSrc: "assets/nea-labels/nea-5-tick-excellent-aircon-normalized.png",
-        labelNote: "5 ticks: Excellent"
+        labelNote: "",
+        labelSrc: "",
+        labelClass: "label-b"
     }
 };
 
@@ -903,54 +1394,33 @@ function sliderPercent(value, min, max) {
     return ((value - min) / (max - min)) * 100;
 }
 
-function updateCustomSlider(slider) {
-    const input = slider.querySelector('input[type="range"]');
-    const thumb = slider.querySelector(".custom-thumb");
+
+function updateSliderFill(input) {
     const min = Number(input.min);
     const max = Number(input.max);
     const value = Number(input.value);
     const percent = sliderPercent(value, min, max);
-    thumb.style.left = `${percent}%`;
+    const shell = input.closest(".range-shell");
+    if (shell) {
+        shell.style.setProperty("--fill-percent", `${percent}%`);
+    }
 }
 
-function setSliderValueFromPointer(slider, clientX) {
-    const input = slider.querySelector('input[type="range"]');
-    const track = slider.querySelector(".custom-track");
-    const rect = track.getBoundingClientRect();
-    const min = Number(input.min);
-    const max = Number(input.max);
-    const step = Number(input.step) || 1;
-    const rawPercent = ((clientX - rect.left) / rect.width) * 100;
-    const percent = Math.min(100, Math.max(0, rawPercent));
-    const rawValue = min + ((max - min) * percent / 100);
-    const stepped = Math.round((rawValue - min) / step) * step + min;
-    input.value = String(Math.min(max, Math.max(min, stepped)));
-    update();
+function updateAllSliderFills() {
+    [tempSlider, hoursSlider].forEach(updateSliderFill);
 }
 
-function setupCustomSliders() {
-    customSliders.forEach((slider) => {
-        const input = slider.querySelector('input[type="range"]');
-        const ticks = slider.querySelector(".custom-ticks");
+function setupTickLabels() {
+    rangeShells.forEach((shell) => {
+        const input = shell.querySelector('input[type="range"]');
+        const rail = shell.querySelector(".tick-rail");
         const min = Number(input.min);
         const max = Number(input.max);
-        const values = slider.dataset.ticks.split(",").map(Number);
-        ticks.innerHTML = values.map((value) => {
+        const values = shell.dataset.ticks.split(",").map(Number);
+        rail.innerHTML = values.map((value) => {
             const percent = sliderPercent(value, min, max);
             return `<span style="left:${percent}%">${value}</span>`;
         }).join("");
-        updateCustomSlider(slider);
-        slider.addEventListener("pointerdown", (event) => {
-            input.focus();
-            setSliderValueFromPointer(slider, event.clientX);
-            slider.setPointerCapture(event.pointerId);
-        });
-        slider.addEventListener("pointermove", (event) => {
-            if (event.buttons !== 1) {
-                return;
-            }
-            setSliderValueFromPointer(slider, event.clientX);
-        });
     });
 }
 
@@ -966,111 +1436,103 @@ function calculate(type, temp, hours) {
     };
 }
 
+const draft2TickStrips = {
+    4: "data:image/png;base64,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",
+    5: "data:image/png;base64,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"
+};
+
+function createTickSvg(count) {
+    const src = draft2TickStrips[count];
+    return `<img class="tick-strip tick-count-${count}" src="${src}" alt="" aria-hidden="true">`;
+}
+
 function createEnergyLabel(type) {
     const unit = aircons[type];
+    const ticks = createTickSvg(unit.ticks);
     return `
-        <div class="nea-real-label tick-${unit.ticks}" aria-label="${unit.name}, ${unit.ticks} ticks, ${unit.rating} energy efficiency rating">
-            <div class="label-art tick-${unit.ticks}">
-                <img src="${unit.labelSrc}" alt="Official NEA energy efficiency label reference for ${unit.labelNote}">
+        <div class="energy-label" aria-label="${unit.name}, ${unit.ticks} ticks, ${unit.rating} energy efficiency rating">
+            <div class="simple-nea-label ${unit.labelClass}" role="img" aria-label="Simplified NEA energy efficiency label showing ${unit.rating} rating">
+                <div class="simple-label-title">ENERGY EFFICIENCY RATING</div>
+                <div class="simple-rating-pill">${unit.rating}</div>
+                <div class="simple-ticks">${ticks}</div>
+                <div class="simple-divider"></div>
+                <div class="simple-values">
+                    <div class="simple-value-head">Annual Energy Cost</div>
+                    <div class="simple-value-head">Annual Energy Consumption</div>
+                    <div class="simple-value"><span class="simple-value-unit">$</span>&nbsp;XX</div>
+                    <div class="simple-value">XXX&nbsp;<span class="simple-value-unit">kWh</span></div>
+                </div>
+                <div class="simple-green-bottom"></div>
             </div>
         </div>
     `;
 }
 
-function createAirconCard(type, data, wide = false) {
+function createAirconCard(type) {
     const unit = aircons[type];
+    const temp = Number(tempSlider.value);
+    const hours = Number(hoursSlider.value);
+    const data = calculate(type, temp, hours);
+
     return `
-        <article class="aircon-card${wide ? " wide" : ""}">
-            <div>
-                <div class="aircon-head">
-                    <div>
-                        <h3>${unit.name}</h3>
-                    </div>
-                    <div class="rating-chip">${unit.labelNote}</div>
-                </div>
-                ${createEnergyLabel(type)}
+        <article class="aircon-card">
+            <div class="aircon-head">
+                <h2>${unit.name}</h2>
             </div>
-            <div class="card-metrics">
-                <div class="mini-metric">
-                    <span>Power Consumption</span>
-                    <strong>${formatNumber(data.power)}</strong>
-                    <span>kW</span>
+            ${createEnergyLabel(type)}
+            <div class="metrics">
+                <div class="metric">
+                    <span>Power</span>
+                    <div class="metric-value"><strong>${formatNumber(data.power)}</strong><em>kW</em></div>
                 </div>
-                <div class="mini-metric">
-                    <span>Energy Consumption</span>
-                    <strong>${formatNumber(data.energy)}</strong>
-                    <span>kWh</span>
+                <div class="metric">
+                    <span>Energy</span>
+                    <div class="metric-value"><strong>${formatNumber(data.energy)}</strong><em>kWh</em></div>
                 </div>
             </div>
         </article>
     `;
 }
 
-function renderSingle(type, temp, hours) {
-    const data = calculate(type, temp, hours);
-    results.innerHTML = `
-        ${createAirconCard(type, data, true)}
-    `;
-    dashboardSub.textContent = `${aircons[type].name} at ${temp} degrees for ${hours} hours.`;
-    insightText.textContent = `${aircons[type].name} uses ${formatNumber(data.energy)} kWh over ${hours} hours. Power is the rate of energy use; energy increases when the appliance runs for longer.`;
-}
+function renderResults() {
+    const mode = airconSelect.value;
+    const cards = [];
 
-function renderCompare(temp, hours) {
-    const dataA = calculate("A", temp, hours);
-    const dataB = calculate("B", temp, hours);
-    const saved = dataA.energy - dataB.energy;
-    results.innerHTML = `
-        ${createAirconCard("A", dataA)}
-        ${createAirconCard("B", dataB)}
-        <div class="comparison-summary">
-            <strong>At this setting, Air-con B uses less energy than Air-con A.</strong>
-            <span>Energy difference: ${formatNumber(saved)} kWh. Air-con A uses ${formatNumber(dataA.energy)} kWh, while Air-con B uses ${formatNumber(dataB.energy)} kWh.</span>
-        </div>
-    `;
-    dashboardSub.textContent = `Comparing both air-conditioners at ${temp} degrees for ${hours} hours.`;
-    insightText.textContent = `At this setting, the 5-tick Air-con B uses ${formatNumber(saved)} kWh less energy than Air-con A over ${hours} hours.`;
+    if (mode === "A" || mode === "compare") {
+        cards.push(createAirconCard("A"));
+    }
+
+    if (mode === "B" || mode === "compare") {
+        cards.push(createAirconCard("B"));
+    }
+
+    results.classList.toggle("single", cards.length === 1);
+    results.innerHTML = cards.join("");
 }
 
 function update() {
     const mode = airconSelect.value;
-    const temp = Number(tempSlider.value);
-    const hours = Number(hoursSlider.value);
 
-    tempVal.textContent = temp;
-    hoursVal.textContent = hours;
-    customSliders.forEach(updateCustomSlider);
+    tempVal.textContent = tempSlider.value;
+    hoursVal.textContent = hoursSlider.value;
+    updateAllSliderFills();
 
-    const isComplete = mode !== "";
-    placeholder.classList.toggle("hidden", isComplete);
-    results.classList.toggle("is-visible", isComplete);
+    const hasSelection = mode !== "";
+    placeholder.classList.toggle("hidden", hasSelection);
+    results.classList.toggle("hidden", !hasSelection);
 
-    if (!isComplete) {
-        results.innerHTML = "";
-        dashboardSub.textContent = "Waiting for complete input.";
-        insightText.textContent = "Raising the set temperature reduces energy use. Compare the 4-tick and 5-tick options to see how efficiency changes the result.";
-        return;
-    }
-
-    if (mode === "compare") {
-        renderCompare(temp, hours);
+    if (hasSelection) {
+        renderResults();
     } else {
-        renderSingle(mode, temp, hours);
+        results.innerHTML = "";
     }
-}
-
-function resetSimulation() {
-    airconSelect.value = "";
-    tempSlider.value = "25";
-    hoursSlider.value = "0";
-    update();
 }
 
 airconSelect.addEventListener("change", update);
 tempSlider.addEventListener("input", update);
 hoursSlider.addEventListener("input", update);
-resetBtn.addEventListener("click", resetSimulation);
 
-setupCustomSliders();
+setupTickLabels();
 update();
 </script>
 </body>
